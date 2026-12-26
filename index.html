@@ -19,8 +19,6 @@
     --nav-h: 70px;
     --side-w: 260px;
     --radius-lg: 8px;
-#clear_btn { background: #dc2626; color: #ffffff; }
-#clear_btn:hover { background: #991b1b; }
 }
 * { box-sizing: border-box; }
 body {
@@ -60,6 +58,8 @@ button:focus-visible, .test-area:focus-visible { outline: 3px solid #fff; outlin
 .sidebar-btn { text-align: left; font-size: 14px; font-weight: 600; padding: 14px 24px; border-left: 4px solid transparent; }
 .sidebar-btn:hover { background: var(--sidebar-hover); }
 .sidebar-btn.active { background: var(--sidebar-active); border-left-color: #38bdf8; }
+.sidebar { transition: transform .3s cubic-bezier(.4,0,.2,1), visibility .3s; }
+.sidebar.hidden { transform: translateX(-100%); visibility: hidden; }
 
 /* ---------- Main ---------- */
 .main-content { margin-left: var(--side-w); max-width: 1080px; padding: calc(var(--nav-h) + 40px) 40px 40px; font-family: 'Segoe UI', 'Open Sans', Tahoma, sans-serif; }
@@ -69,6 +69,10 @@ button:focus-visible, .test-area:focus-visible { outline: 3px solid #fff; outlin
 }
 h1 { font-weight: 700; font-size: 26px; margin: 0 0 25px; line-height: 1.3; }
 h2 { margin: 0; }
+
+.main-content { transition: margin-left .3s cubic-bezier(.4,0,.2,1), max-width .3s cubic-bezier(.4,0,.2,1); }
+/* History and Updates: side bar slides away and the panel moves to the centre */
+.main-content.full-width { max-width: 1280px; margin-left: max(0px, calc((100% - 1280px) / 2)); }
 
 /* ---------- Test area (reaction + click) ---------- */
 .test-area {
@@ -141,7 +145,8 @@ h2 { margin: 0; }
     .sidebar { top: auto; right: 0; width: auto; padding: 0; flex-direction: row; gap: 0; border-top: 1px solid #e5e7eb; }
     .sidebar-btn { flex: 1; text-align: center; padding: 10px 4px; min-height: 56px; font-size: 13px; border-left: none; border-top: 3px solid transparent; }
     .sidebar-btn.active { border-top-color: #fff; }
-    .main-content { margin: 0 auto; max-width: 640px; padding: 112px 12px 80px; }
+    .sidebar.hidden { display: none; }
+    .main-content, .main-content.full-width { margin: 0 auto; max-width: 640px; padding: 112px 12px 80px; }
     .page-panel { padding: 20px 16px; }
     h1 { font-size: 22px; }
     .test-area { max-height: 60vh; min-height: 340px; }
@@ -161,14 +166,14 @@ h2 { margin: 0; }
     </nav>
 </header>
 
-<nav class="sidebar">
+<nav class="sidebar" id="left_sidebar">
     <div class="sidebar-title">Navigation Panel</div>
     <button class="sidebar-btn active" data-page="reaction">Reaction time test</button>
     <button class="sidebar-btn" data-page="typing">Typing speed test</button>
     <button class="sidebar-btn" data-page="click">Clicking speed test</button>
 </nav>
 
-<main class="main-content">
+<main class="main-content" id="main_workspace">
 
     <section class="page-panel" id="reaction_page">
         <h1>Check your reaction time:</h1>
@@ -516,6 +521,8 @@ function render() {
     $('updates_view').hidden = view !== 'updates';
     document.querySelectorAll('.top-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.toggle('active', view === 'home' && b.dataset.page === page));
+    $('left_sidebar').classList.toggle('hidden', view !== 'home');
+    $('main_workspace').classList.toggle('full-width', view !== 'home');
     if (view === 'history') showHistory();
     if (view === 'home' && page === 'typing') input.focus({ preventScroll: true });
     window.scrollTo(0, 0);
